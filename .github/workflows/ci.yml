@@ -1,0 +1,32 @@
+name: PWA CI
+
+on:
+  push:
+    branches: [Main, main]
+  pull_request:
+    branches: [Main, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Release, Sync & Service Worker Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run release integrity check
+        run: node tests/check-release.js
+
+      - name: Run storage & file sync tests
+        run: node tests/sync-test.js
+
+      - name: Run Service Worker offline & cache tests
+        run: node tests/sw-test.js
